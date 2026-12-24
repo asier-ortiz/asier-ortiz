@@ -11,7 +11,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      # Runs first: the action does a `git pull --rebase`, which fails if the stats SVG is already modified.
+      - name: Update latest blog posts
+        uses: gautamkrishnar/blog-post-workflow@v1
+        with:
+          feed_list: https://asierortiz.com/rss.xml
+          max_post_count: 5
+          retry_count: 3
+          skip_commit: true
+          enable_keepalive: false
       - name: Generate GitHub stats
         uses: cicirello/user-statistician@v1.24.2
         with:
@@ -23,14 +32,6 @@ jobs:
           commit-and-push: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Update latest blog posts
-        uses: gautamkrishnar/blog-post-workflow@v1
-        with:
-          feed_list: https://asierortiz.com/rss.xml
-          max_post_count: 5
-          retry_count: 3
-          skip_commit: true
-          enable_keepalive: false
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
